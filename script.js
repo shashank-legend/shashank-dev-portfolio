@@ -1234,11 +1234,11 @@ document.getElementById('year').textContent = new Date().getFullYear();
 })();
 
 
-/* Experience: tap / Enter / Space toggles the details panel (hover and focus also open it) */
-document.querySelectorAll('.exp-card.has-more').forEach(card => {
-    card.addEventListener('click', e => { if (!e.target.closest('a')) card.classList.toggle('is-open'); });
+/* Experience flip cards: hover / focus flips on desktop; tap or Enter / Space toggles on touch */
+document.querySelectorAll('.exp-card').forEach(card => {
+    card.addEventListener('click', e => { if (!e.target.closest('a')) card.classList.toggle('is-flipped'); });
     card.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.classList.toggle('is-open'); }
-        if (e.key === 'Escape') card.classList.remove('is-open');
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.classList.toggle('is-flipped'); }
+        if (e.key === 'Escape') card.classList.remove('is-flipped');
     });
 });
