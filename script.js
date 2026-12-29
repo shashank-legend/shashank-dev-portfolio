@@ -120,13 +120,15 @@ function projectSlideHTML(p, n) {
     const pinned = window.matchMedia('(min-width: 901px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)');
     const total = projects.length;
     let travel = 0;
+    let dist = 0;                      // page scroll needed to cover `travel`
+    const SPEED = 2.4;                 // 1px of scrolling moves the slides 2.4px
 
     track.innerHTML = projects.map((p, i) => projectSlideHTML(p, i + 1)).join('');
 
     function update() {
         if (!pinned.matches) return;
         const navH = header ? header.offsetHeight : 0;
-        const progress = travel ? Math.min(1, Math.max(0, (navH - hs.getBoundingClientRect().top) / travel)) : 0;
+        const progress = travel ? Math.min(1, Math.max(0, (navH - hs.getBoundingClientRect().top) / dist)) : 0;
         track.style.transform = `translate3d(${-progress * travel}px, 0, 0)`;
         fill.style.width = `${progress * 100}%`;
         count.textContent = `${String(Math.round(progress * (total - 1)) + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
@@ -140,7 +142,8 @@ function projectSlideHTML(p, n) {
         const navH = header ? header.offsetHeight : 0;
         hs.style.setProperty('--nav-h', `${navH}px`);
         travel = track.scrollWidth - track.clientWidth;
-        hs.style.height = `${window.innerHeight - navH + travel}px`;
+        dist = travel / SPEED;
+        hs.style.height = `${window.innerHeight - navH + dist}px`;
         update();
     }
 
@@ -150,7 +153,7 @@ function projectSlideHTML(p, n) {
         if (!slide || !pinned.matches || !e.target.matches(':focus-visible')) return;
         const navH = header ? header.offsetHeight : 0;
         const top = hs.getBoundingClientRect().top + window.scrollY - navH;
-        window.scrollTo({ top: top + Math.min(slide.offsetLeft, travel), behavior: 'instant' });
+        window.scrollTo({ top: top + Math.min(slide.offsetLeft, travel) / SPEED, behavior: 'instant' });
     });
 
     window.addEventListener('scroll', update, { passive: true });
@@ -992,7 +995,11 @@ document.getElementById('year').textContent = new Date().getFullYear();
         const start = new Date(node.dataset.start), end = new Date(node.dataset.end);
         const badge = node.querySelector('.xp-status');
         if (!badge) return;
+        const resume = node.dataset.resume ? new Date(node.dataset.resume) : null;
         if (now >= start && now <= end) { badge.textContent = 'Ongoing'; badge.classList.add('is-live'); }
+        else if (resume && now > end && now < resume) {
+            badge.textContent = 'Resuming ' + resume.toLocaleString('en-US', { month: 'short', year: 'numeric' });
+        } else if (resume && now >= resume) { badge.textContent = 'Ongoing'; badge.classList.add('is-live'); }
         else badge.textContent = now > end ? 'Completed' : 'Upcoming';
     });
 })();
@@ -1012,6 +1019,16 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const cards = Array.from(root.querySelectorAll('.edu-card'));
+    // Degree cards: state label + progress bar from each card's own dates
+    cards.forEach(card => {
+        const st = new Date(card.dataset.start), en = new Date(card.dataset.end), now = new Date();
+        const pct = Math.max(0, Math.min(1, (now - st) / (en - st)));
+        const label = card.querySelector('.edu-state');
+        card.querySelector('.edu-bar-fill').style.width = `${Math.round(pct * 100)}%`;
+        if (now < st) { label.textContent = 'Upcoming'; }
+        else if (now > en) { label.textContent = card.dataset.done || 'Completed'; label.classList.add('is-done'); }
+        else { label.textContent = 'In progress'; label.classList.add('is-live'); }
+    });
     const START = new Date(2023, 7, 1);      // Aug 2023
     const END = new Date(2028, 5, 30);       // Jun 2028
     const history = [];
@@ -1086,7 +1103,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
             select('btech');
             return [
                 ['[01] B.Tech in Computer Science & Engineering'],
-                ['     IIITDM Kancheepuram · Dual Degree (B.Tech + M.Tech)', 'ln-dim'],
+                ['     Years 1-3 coursework · 2023 - 2026 · CGPA 7.52', 'ln-dim'],
                 ['✓ record opened', 'ln-ok']
             ];
         },
@@ -1094,7 +1111,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
             select('mtech');
             return [
                 ['[02] M.Tech in Computer Science & Engineering'],
-                ['     IIITDM Kancheepuram · Dual Degree (B.Tech + M.Tech)', 'ln-dim'],
+                ['     Years 4-5 coursework · 2026 - 2028 · awarded with the B.Tech', 'ln-dim'],
                 ['✓ record opened', 'ln-ok']
             ];
         },
@@ -1215,3 +1232,13 @@ document.getElementById('year').textContent = new Date().getFullYear();
         });
     });
 })();
+
+
+/* Experience: tap / Enter / Space toggles the details panel (hover and focus also open it) */
+document.querySelectorAll('.exp-card.has-more').forEach(card => {
+    card.addEventListener('click', e => { if (!e.target.closest('a')) card.classList.toggle('is-open'); });
+    card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.classList.toggle('is-open'); }
+        if (e.key === 'Escape') card.classList.remove('is-open');
+    });
+});
