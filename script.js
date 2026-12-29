@@ -28,13 +28,13 @@ const projects = [
         repo: GH + 'phoenixc'
     },
     {
-        title: 'MediCore BMS', meta: 'Hospital Bed Management', cat: 'ai', icon: 'fa-hospital',
+        title: 'WardFlow', meta: 'Hospital Bed Management', cat: 'ai', icon: 'fa-hospital',
         points: ['Live Bed Map for 200 Beds', '5 Length-of-Stay Models Compared', '7-Day Discharge Forecast'],
-        about: 'MediCore BMS is a **hospital bed management** dashboard that predicts a patient\'s **length of stay** and uses it to run a live bed map across **20 departments**, with discharge forecasts and **occupancy analytics**.',
-        desc: 'Streamlit dashboard that predicts a patient\'s length of stay and uses it to run a live bed map across 20 departments / 200 beds.',
+        about: 'WardFlow is a **hospital bed management** system that follows a patient from **admission to discharge**. It predicts **length of stay** with ML and uses it to run a live bed map across **20 departments**, with discharge forecasts and **occupancy analytics**.',
+        desc: 'Hospital bed management from admission to discharge, with ML length-of-stay prediction and a live bed map across 20 departments / 200 beds.',
         highlight: '5 ML models compared on a held-out set; 7-day discharge forecast and occupancy analytics.',
-        tags: ['Python', 'scikit-learn', 'Streamlit', 'Pandas'],
-        repo: GH + 'los'
+        tags: ['Python', 'scikit-learn', 'Flask', 'Pandas'],
+        repo: GH + 'wardflow'
     },
     {
         title: 'StocX', meta: 'Virtual Trading Platform', cat: 'web', icon: 'fa-chart-line',
